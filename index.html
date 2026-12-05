@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>올리브영 시크릿 행운의 스크래치 | 최대 10,000원 쿠폰 100% 당첨!</title>
+
+  <!-- 카카오톡 / SNS 링크 공유 시 진짜 올리브영 이벤트처럼 보이도록 OG 메타 태그 설정 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OLIVE YOUNG" />
+  <meta property="og:title" content="[올리브영] 시크릿 감사 이벤트" />
+  <meta property="og:description" content="최대 10,000원 쿠폰 100% 당첨! 지금 바로 긁어보세요" />
+  <!-- 썸네일 이미지: index.html과 같은 폴더에 og-thumbnail.jpg 파일을 함께 올려주세요.
+       (카카오톡에서 썸네일이 안 뜰 경우 아래 content를 "https://실제배포주소/og-thumbnail.jpg"처럼 전체 URL로 변경해 주세요.) -->
+  <meta property="og:image" content="/og-thumbnail.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- 트위터 / 메시지 앱 공유 썸네일 설정 -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="[올리브영] 시크릿 감사 이벤트" />
+  <meta name="twitter:description" content="최대 10,000원 쿠폰 100% 당첨! 지금 바로 긁어보세요" />
+  <meta name="twitter:image" content="/og-thumbnail.jpg" />
+
+  <!-- Pretendard & Noto Sans KR 폰트 로드 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oy: {
+              lime: '#9BCE26',
+              limeDark: '#82B416',
+              limeLight: '#F4F9E6',
+              coral: '#F27370',
+              coralDark: '#E05A57',
+              charcoal: '#111111',
+              grayBg: '#F5F6F8',
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 기본 폰트 및 모바일 터치 최적화 */
+    html, body {
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EFEFEF;
+      color: #111111;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 스크래치 영역 터치 스크롤 방지 */
+    #scratchCanvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    /* 손가락 긁기 유도 애니메이션 */
+    @keyframes scratchSwipe {
+      0%   { transform: translate(-22px, 6px) rotate(-14deg) scale(1); opacity: 0.95; }
+      25%  { transform: translate(22px, -4px) rotate(-4deg) scale(0.96); opacity: 1; }
+      50%  { transform: translate(-18px, 10px) rotate(-12deg) scale(1); opacity: 1; }
+      75%  { transform: translate(20px, 2px) rotate(-6deg) scale(0.96); opacity: 1; }
+      100% { transform: translate(-22px, 6px) rotate(-14deg) scale(1); opacity: 0.95; }
+    }
+    .animate-scratch-hand {
+      animation: scratchSwipe 2.2s ease-in-out infinite;
+    }
+
+    /* 은은한 배지 펄스 */
+    @keyframes softBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-soft-bounce {
+      animation: softBounce 2s ease-in-out infinite;
+    }
+
+    /* 당첨 공개 등장 애니메이션 */
+    @keyframes popReveal {
+      0% { transform: scale(0.94); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-reveal {
+      animation: popReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 축하 버튼 클릭 시 하트 팝업 */
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-70px) scale(1.35); opacity: 0; }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpFade 1s ease-out forwards;
+    }
+
+    /* 쿠폰 카드 양쪽 반원 펀칭 효과 */
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      background-color: #FFFFFF;
+      border-radius: 9999px;
+      transform: translateY(-50%);
+      z-index: 25;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    }
+    .ticket-notch-left { left: -11px; }
+    .ticket-notch-right { right: -11px; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- 전체 화면 컨페티 & 하트 폭죽 캔버스 -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- 모바일 앱 컨테이너 (최대 너비 480px) -->
+  <div class="max-w-[480px] mx-auto min-h-screen bg-white shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- 1. 올리브영 모바일 상단 헤더 -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 h-[54px] flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <!-- 뒤로가기 아이콘 -->
+        <button type="button" onclick="showToast('시크릿 이벤트 페이지입니다 💚')" aria-label="뒤로가기" class="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100 active:scale-95 transition text-oy-charcoal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <a href="#top" onclick="showToast('올리브영 시크릿 이벤트 진행 중입니다!'); return false;" class="flex items-center gap-1.5 select-none">
+          <span class="font-black text-[19px] tracking-tighter text-oy-charcoal leading-none">
+            OLIVE<span class="text-oy-lime">●</span>YOUNG
+          </span>
+          <span class="bg-oy-limeLight text-oy-limeDark border border-[#DCEAB9] text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-none">
+            EVENT
+          </span>
+        </a>
+      </div>
+      <div class="flex items-center gap-2 text-oy-charcoal">
+        <!-- 공유하기 아이콘 -->
+        <button type="button" onclick="copyShareLink()" aria-label="이벤트 공유하기" class="p-1.5 rounded-full hover:bg-gray-100 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+          </svg>
+        </button>
+        <!-- 장바구니 아이콘 -->
+        <button type="button" onclick="showToast('당첨 쿠폰은 스크래치 완료 후 확인하실 수 있어요!')" aria-label="장바구니" class="relative p-1.5 rounded-full hover:bg-gray-100 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7z"></path>
+            <path stroke-linecap="round" d="M9 7V5a3 3 0 016 0v2"></path>
+          </svg>
+          <span class="absolute top-0.5 right-0.5 w-4 h-4 bg-oy-coral text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 올리브영 프로모션 히어로 배너 -->
+    <main id="top" class="flex-1">
+      <section class="relative bg-gradient-to-b from-[#F4FBE3] via-[#FAFDFA] to-white pt-5 pb-3.5 px-5 text-center overflow-hidden">
+        <!-- 배경 장식 원형 포인트 -->
+        <div class="absolute -top-10 -left-10 w-36 h-36 bg-oy-lime/15 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute top-6 -right-10 w-32 h-32 bg-oy-coral/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- 상단 필 배지 -->
+        <div class="inline-flex items-center gap-1.5 bg-oy-charcoal text-white text-[11.5px] font-bold px-3.5 py-1 rounded-full shadow-sm mb-2.5">
+          <span class="w-2 h-2 rounded-full bg-oy-lime animate-pulse"></span>
+          <span>시크릿 감사 이벤트 · 선착순 한정</span>
+        </div>
+
+        <!-- 메인 헤드라인 ('100% 당첨!' 명확한 줄바꿈 및 word-break: keep-all 적용) -->
+        <h1 class="text-[24px] sm:text-[26px] font-black tracking-tight text-oy-charcoal leading-[1.32] break-keep">
+          올리브영 행운의 스크래치<br />
+          <span class="relative inline-block mt-0.5">
+            <span class="relative z-10 text-[#111111]">최대 10,000원 쿠폰</span>
+            <span class="absolute left-0 bottom-0.5 w-full h-3 bg-oy-lime/45 -z-0 rounded-sm"></span>
+          </span><br />
+          <span class="text-oy-coral font-black inline-block mt-0.5">100% 당첨!</span>
+        </h1>
+
+        <!-- 서브 문구 -->
+        <p class="mt-2 text-[13px] text-gray-600 font-medium break-keep">
+          지금 바로 긁고 온·오프라인 즉시 할인 받으세요
+        </p>
+
+        <!-- 3. 경품 미리보기 미니 쿠폰 스트립 -->
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <!-- 10,000원 쿠폰 (BEST) -->
+          <div class="relative bg-white border-2 border-oy-lime rounded-2xl p-2 pt-3 shadow-sm flex flex-col items-center justify-center">
+            <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-oy-coral text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full tracking-wide shadow-sm">
+              BEST
+            </span>
+            <span class="text-[10.5px] font-bold text-oy-limeDark">최대 혜택</span>
+            <span class="text-[14.5px] font-black text-oy-charcoal mt-0.5 tracking-tight">10,000원</span>
+            <span class="text-[10.5px] text-gray-500 font-medium">할인 쿠폰</span>
+          </div>
+
+          <!-- 5,000원 쿠폰 -->
+          <div class="relative bg-white border border-gray-200 rounded-2xl p-2 pt-3 shadow-sm flex flex-col items-center justify-center">
+            <span class="text-[10.5px] font-bold text-gray-400">즉시 할인</span>
+            <span class="text-[14.5px] font-black text-oy-charcoal mt-0.5 tracking-tight">5,000원</span>
+            <span class="text-[10.5px] text-gray-500 font-medium">할인 쿠폰</span>
+          </div>
+
+          <!-- 아쉽지만 꽝 -->
+          <div class="relative bg-[#F8F9FA] border border-gray-200 rounded-2xl p-2 pt-3 flex flex-col items-center justify-center">
+            <span class="text-[10.5px] font-bold text-gray-400">랜덤 추첨</span>
+            <span class="text-[13.5px] font-extrabold text-gray-500 mt-0.5 tracking-tight">아쉽지만 꽝</span>
+            <span class="text-[10.5px] text-gray-400 font-medium">다음 기회에</span>
+          </div>
+        </div>
+
+        <p class="mt-2 text-[11px] text-gray-500 font-medium">
+          ※ 꽝 / 5,000원 / 10,000원 쿠폰 중 랜덤 1종 즉시 확인
+        </p>
+      </section>
+
+      <!-- 4. 인터랙티브 모바일 스크래치 카드 (컴팩트 높이 280px로 모바일 한눈에 표시) -->
+      <section class="px-5 pt-1 pb-6">
+        <!-- 티켓 스타일 외곽 카드 -->
+        <div class="relative bg-[#F9FBF2] rounded-3xl p-3 shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-[#E4EFC8]">
+          <!-- 양쪽 티켓 펀칭 노치 -->
+          <div class="ticket-notch-left"></div>
+          <div class="ticket-notch-right"></div>
+
+          <!-- 점선 내부 프레임 (높이 280px로 슬림하게 조정) -->
+          <div id="scratchContainer" class="relative w-full h-[280px] rounded-2xl border-2 border-dashed border-[#CBE094] bg-white overflow-hidden select-none">
+
+            <!-- [아래층] 실제 임밍아웃 서프라이즈 공개 영역 (280px 높이에 맞춰 균형 배치) -->
+            <div id="revealContent" class="opacity-0 transition-opacity duration-300 h-full flex flex-col items-center justify-between px-3.5 py-2.5 text-center bg-gradient-to-b from-[#FFFDF7] via-white to-[#FFF7F6]">
+              <!-- 특급 당첨 배지 -->
+              <div class="inline-flex items-center gap-1 bg-gradient-to-r from-[#FF7E79] to-[#FFB347] text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full shadow-sm shrink-0">
+                <span>🎉 10,000원보다 더 큰 행운 당첨!</span>
+              </div>
+
+              <!-- 초음파 사진 프레임 (귀여운 거북이와 초음파 핵심 영역이 잘리지 않도록 중앙 정렬) -->
+              <div class="relative mx-auto w-full max-w-[244px] h-[146px] rounded-xl overflow-hidden shadow-md border-2 border-white bg-[#181818] cursor-pointer group shrink-0" onclick="openPhotoModal()">
+                <img
+                  id="ultrasoundImg"
+                  src="./baby.jpeg"
+                  alt="소중한 아기 초음파 사진"
+                  class="w-full h-full object-cover object-[50%_45%] transition-transform duration-300 group-hover:scale-[1.03]"
+                  onerror="this.onerror=null; this.src='https://placehold.co/600x450/FFF8E7/555555?text=Baby+Ultrasound+Photo';"
+                />
+                <div class="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-sm text-white text-[10.5px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zM11 8v6M8 11h6"></path>
+                  </svg>
+                  <span>크게 보기</span>
+                </div>
+              </div>
+
+              <!-- 임밍아웃 메시지 -->
+              <div class="px-1 shrink-0">
+                <h2 class="text-[15px] sm:text-[16px] font-black text-oy-charcoal leading-tight tracking-tight break-keep">
+                  우리에게 <span class="text-[#E85D5A]">소중한 아기 천사</span>가 찾아왔어요 👶💕
+                </h2>
+                <p class="mt-0.5 text-[11.5px] text-gray-600 leading-snug font-medium break-keep">
+                  쿠폰 대신 가장 소중한 선물을 공개합니다 · 곧 건강히 만나요!
+                </p>
+              </div>
+            </div>
+
+            <!-- [위층] HTML5 스크래치 호일 캔버스 -->
+            <canvas
+              id="scratchCanvas"
+              class="absolute inset-0 w-full h-full z-10 transition-opacity duration-700 ease-out"
+            ></canvas>
+
+            <!-- [위층 2] 긁을 때 은빛/라임 반짝이 가루 이펙트 캔버스 -->
+            <canvas
+              id="sparkleCanvas"
+              class="absolute inset-0 w-full h-full z-20 pointer-events-none"
+            ></canvas>
+
+            <!-- 손가락 가이드 힌트 (슬림해진 높이에 맞춰 하단 여백 조정) -->
+            <div id="handHint" class="absolute inset-0 z-30 pointer-events-none flex flex-col items-center justify-end pb-4 transition-opacity duration-300">
+              <div class="animate-scratch-hand flex items-center gap-1.5 bg-oy-charcoal/85 text-white text-[11.5px] font-bold px-3 py-1.5 rounded-full shadow-lg">
+                <span class="text-[15px]">👆</span>
+                <span>손가락으로 쓱쓱 문질러 보세요!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 진행 상태 안내 바 (긁기 전/중에는 안내, 완료 후에는 숨김) -->
+          <div id="scratchStatusBar" class="mt-2.5 flex items-center justify-between px-1.5 text-[11.5px] text-gray-500 font-medium">
+            <span id="statusText" class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-oy-lime"></span>
+              회색 영역을 긁으면 당첨 결과가 나타납니다
+            </span>
+            <span id="percentBadge" class="font-bold text-oy-limeDark">0%</span>
+          </div>
+        </div>
+
+        <!-- 5. 당첨 공개 후 나타나는 축하 인터랙션 영역 -->
+        <div id="celebrationPanel" class="hidden mt-4 space-y-2.5">
+          <!-- 메인 축하하기 버튼 -->
+          <button
+            id="congratsBtn"
+            type="button"
+            onclick="handleCongratsClick(event)"
+            class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#9BCE26] to-[#7FB314] hover:brightness-105 active:scale-[0.98] text-white font-black text-[16px] shadow-[0_6px_20px_rgba(155,206,38,0.4)] transition flex items-center justify-center gap-2"
+          >
+            <span>축하해요! 🎉</span>
+            <span id="congratsCountBadge" class="bg-white/25 text-white text-[12px] font-extrabold px-2.5 py-0.5 rounded-full">
+              축하 마음 +1 💛
+            </span>
+          </button>
+
+          <!-- 보조 버튼 행: 사진 크게 보기 / 다시 긁어보기 / 링크 복사 -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onclick="openPhotoModal()"
+              class="py-3 px-2 rounded-xl bg-[#FFF6F5] border border-[#FCD9D7] text-[#D94F4C] text-[12.5px] font-bold active:scale-95 transition flex items-center justify-center gap-1"
+            >
+              <span>🔍 사진 크게</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetScratchCard()"
+              class="py-3 px-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-[12.5px] font-bold active:scale-95 transition flex items-center justify-center gap-1"
+            >
+              <span>🔄 다시 긁기</span>
+            </button>
+            <button
+              type="button"
+              onclick="copyShareLink()"
+              class="py-3 px-2 rounded-xl bg-oy-limeLight border border-[#DCEAB9] text-oy-limeDark text-[12.5px] font-bold active:scale-95 transition flex items-center justify-center gap-1"
+            >
+              <span>🔗 링크 복사</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 구분선 -->
+      <div class="h-2.5 bg-[#F5F6F8]"></div>
+
+      <!-- 6. 진짜 올리브영 스타일 이벤트 참여 방법 -->
+      <section class="px-5 py-7 bg-white">
+        <h3 class="text-[16px] font-extrabold text-oy-charcoal mb-4 flex items-center gap-2">
+          <span class="w-1.5 h-5 bg-oy-lime rounded-full inline-block"></span>
+          이벤트 참여 방법
+        </h3>
+
+        <ol class="space-y-3.5">
+          <li class="flex items-start gap-3 bg-[#FAFAFA] rounded-2xl p-3.5 border border-gray-100">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-oy-lime text-white text-[12px] font-black flex items-center justify-center shadow-sm">01</span>
+            <div>
+              <p class="text-[13.5px] font-bold text-oy-charcoal">시크릿 이벤트 링크 접속</p>
+              <p class="text-[12px] text-gray-500 mt-0.5">공유받은 전용 URL을 통해 이벤트 페이지에 입장합니다.</p>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3 bg-[#FAFAFA] rounded-2xl p-3.5 border border-gray-100">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-oy-lime text-white text-[12px] font-black flex items-center justify-center shadow-sm">02</span>
+            <div>
+              <p class="text-[13.5px] font-bold text-oy-charcoal">행운의 스크래치 카드 긁기</p>
+              <p class="text-[12px] text-gray-500 mt-0.5">화면 중앙의 은색 스크래치 영역을 손가락으로 문질러 주세요.</p>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3 bg-[#FAFAFA] rounded-2xl p-3.5 border border-gray-100">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-oy-lime text-white text-[12px] font-black flex items-center justify-center shadow-sm">03</span>
+            <div>
+              <p class="text-[13.5px] font-bold text-oy-charcoal">100% 당첨 혜택 즉시 확인</p>
+              <p class="text-[12px] text-gray-500 mt-0.5">스크래치 완료 즉시 행운의 당첨 내역이 공개됩니다.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 7. 이벤트 유의사항 (리얼리티 극대화) -->
+      <section class="px-5 pb-9 bg-white">
+        <div class="bg-[#F5F6F8] rounded-2xl p-5">
+          <h4 class="text-[13px] font-extrabold text-gray-700 mb-2.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" d="M12 8v4M12 16h.01"></path>
+            </svg>
+            이벤트 유의사항
+          </h4>
+          <ul class="space-y-1.5 text-[11.5px] text-gray-500 leading-relaxed list-disc pl-4 break-keep">
+            <li>본 이벤트는 링크를 공유받은 분께만 제공되는 시크릿 이벤트입니다.</li>
+            <li>당첨 내역은 스크래치 완료 즉시 화면에서 확인 가능합니다.</li>
+            <li>쿠폰은 꽝 / 5,000원 / 10,000원 할인 쿠폰 중 랜덤으로 지급됩니다.</li>
+            <li>발급된 쿠폰은 올리브영 온라인몰 및 오프라인 매장에서 사용 가능하며 일부 품목은 제외될 수 있습니다.</li>
+            <li>본 이벤트는 당사 사정에 따라 사전 고지 없이 변경되거나 조기 종료될 수 있습니다.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 미니 푸터 -->
+    <footer class="bg-[#F8F9FA] border-t border-gray-100 py-5 px-5 text-center">
+      <p class="text-[11px] font-bold text-gray-400 tracking-wide">CJ OLIVE YOUNG · SECRET EVENT</p>
+      <p class="text-[10.5px] text-gray-400 mt-1">Copyright © OLIVE YOUNG Surprise Event. All Rights Reserved.</p>
+    </footer>
+  </div>
+
+  <!-- 초음파 사진 크게 보기 모달 -->
+  <div
+    id="photoModal"
+    class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+    onclick="closePhotoModal(event)"
+  >
+    <div class="relative max-w-[460px] w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button
+        type="button"
+        onclick="closePhotoModal()"
+        aria-label="닫기"
+        class="self-end mb-2.5 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-lg font-bold transition"
+      >
+        ✕
+      </button>
+      <div class="w-full rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 bg-black">
+        <img
+          src="./baby.jpeg"
+          alt="아기 초음파 사진 전체보기"
+          class="w-full max-h-[75vh] object-contain"
+          onerror="this.onerror=null; this.src='https://placehold.co/800x600/FFF8E7/555555?text=Baby+Ultrasound+Photo';"
+        />
+      </div>
+      <p class="mt-3 text-white/90 text-[13.5px] font-semibold text-center">
+        💛 우리에게 찾아온 소중한 아기, 곧 만나요! 💛
+      </p>
+    </div>
+  </div>
+
+  <!-- 커스텀 토스트 메시지 (alert 대체) -->
+  <div
+    id="toastBox"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3"
+  >
+    <div id="toastMessage" class="bg-oy-charcoal/92 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap">
+      알림 메시지
+    </div>
+  </div>
+
+  <!-- 스크래치 인터랙션 & 컨페티 애니메이션 로직 -->
+  <script>
+    (function () {
+      // 주요 DOM 요소 참조
+      const scratchContainer = document.getElementById('scratchContainer');
+      const scratchCanvas = document.getElementById('scratchCanvas');
+      const sparkleCanvas = document.getElementById('sparkleCanvas');
+      const revealContent = document.getElementById('revealContent');
+      const handHint = document.getElementById('handHint');
+      const statusBar = document.getElementById('scratchStatusBar');
+      const percentBadge = document.getElementById('percentBadge');
+      const celebrationPanel = document.getElementById('celebrationPanel');
+      const congratsCountBadge = document.getElementById('congratsCountBadge');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+
+      const ctx = scratchCanvas.getContext('2d', { willReadFrequently: true });
+      const sCtx = sparkleCanvas.getContext('2d');
+      const cCtx = confettiCanvas.getContext('2d');
+
+      // 상태 변수
+      let isDrawing = false;
+      let isRevealed = false;
+      let hasStartedScratching = false;
+      let lastPoint = null;
+      let lastCheckTime = 0;
+      let congratsCount = 0;
+      let currentContainerWidth = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // 파티클 배열
+      let sparkles = [];
+      let confettiParticles = [];
+      let sparkleAnimId = null;
+      let confettiAnimId = null;
+
+      /**
+       * 스크래치 캔버스 크기 설정 및 사실적인 은빛·라임 홀로그램 포일 렌더링
+       */
+      function initScratchCanvas() {
+        const rect = scratchContainer.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        currentContainerWidth = Math.round(rect.width);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // 스크래치 캔버스 & 반짝이 캔버스 해상도 동기화
+        scratchCanvas.width = Math.round(rect.width * dpr);
+        scratchCanvas.height = Math.round(rect.height * dpr);
+        sparkleCanvas.width = Math.round(rect.width * dpr);
+        sparkleCanvas.height = Math.round(rect.height * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawFoilSurface(rect.width, rect.height);
+
+        // 포일이 완벽히 그려진 뒤 아래쪽 서프라이즈 콘텐츠를 보이도록 설정 (스포일러 방지)
+        revealContent.classList.remove('opacity-0');
+        revealContent.classList.add('opacity-100');
+      }
+
+      /**
+       * 메탈릭 실버-그레이 + 올리브영 라임 틴트 홀로그램 스크래치 포일 그리기
+       */
+      function drawFoilSurface(w, h) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, w, h);
+
+        // 1) 메탈릭 실버 기본 그라데이션
+        const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+        baseGrad.addColorStop(0, '#D2D7DC');
+        baseGrad.addColorStop(0.28, '#E9EDF0');
+        baseGrad.addColorStop(0.52, '#C7CFD4');
+        baseGrad.addColorStop(0.78, '#E4ECDF'); // 미세한 라임 실버 광택
+        baseGrad.addColorStop(1, '#C5CCD2');
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2) 대각선 홀로그램 쉬머 밴드
+        ctx.save();
+        for (let i = -h; i < w + h; i += 46) {
+          const bandGrad = ctx.createLinearGradient(i, 0, i + 26, h);
+          bandGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          bandGrad.addColorStop(0.45, 'rgba(155, 206, 38, 0.13)');
+          bandGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.36)');
+          bandGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = bandGrad;
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 24, 0);
+          ctx.lineTo(i - h * 0.55 + 24, h);
+          ctx.lineTo(i - h * 0.55, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3) 미세한 메탈릭 노이즈 질감 (복권 코팅 느낌)
+        ctx.save();
+        const speckleCount = Math.floor((w * h) / 70);
+        for (let i = 0; i < speckleCount; i++) {
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          const alpha = Math.random() * 0.18;
+          ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(90,100,110,${alpha * 0.8})`;
+          ctx.fillRect(x, y, 1.5, 1.5);
+        }
+        ctx.restore();
+
+        // 4) 배경 워터마크 패턴 (OLIVE YOUNG)
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-0.26);
+        ctx.font = '800 13px Pretendard, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.textAlign = 'center';
+        for (let row = -h; row <= h; row += 42) {
+          for (let col = -w; col <= w; col += 130) {
+            ctx.fillText('OLIVE YOUNG', col + (row % 84 === 0 ? 0 : 65), row);
+          }
+        }
+        ctx.restore();
+
+        // 5) 중앙 안내 배지 및 문구 (280px 컴팩트 높이에 맞춘 배치)
+        const cx = w / 2;
+        const cy = h / 2 - 14;
+
+        // 상단 작은 필 배지
+        ctx.save();
+        const pillW = 128;
+        const pillH = 24;
+        roundRect(ctx, cx - pillW / 2, cy - 52, pillW, pillH, 12);
+        ctx.fillStyle = 'rgba(17, 17, 17, 0.78)';
+        ctx.fill();
+
+        ctx.font = '800 11px Pretendard, sans-serif';
+        ctx.fillStyle = '#B8EA45';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('100% LUCKY COUPON', cx, cy - 40);
+
+        // 메인 문구
+        ctx.font = '900 19px Pretendard, sans-serif';
+        ctx.fillStyle = '#1F2421';
+        ctx.shadowColor = 'rgba(255,255,255,0.65)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 1;
+        ctx.fillText('여기를 손가락으로', cx, cy - 4);
+        ctx.fillText('긁어주세요!', cx, cy + 20);
+
+        // 서브 문구
+        ctx.shadowBlur = 0;
+        ctx.font = '600 12px Pretendard, sans-serif';
+        ctx.fillStyle = '#4E5651';
+        ctx.fillText('최대 10,000원 쿠폰 즉시 확인', cx, cy + 46);
+        ctx.restore();
+      }
+
+      /**
+       * 둥근 사각형 헬퍼
+       */
+      function roundRect(context, x, y, width, height, radius) {
+        context.beginPath();
+        context.moveTo(x + radius, y);
+        context.lineTo(x + width - radius, y);
+        context.quadraticCurveTo(x + width, y, x + width, y + radius);
+        context.lineTo(x + width, y + height - radius);
+        context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        context.lineTo(x + radius, y + height);
+        context.quadraticCurveTo(x, y + height, x, y + height - radius);
+        context.lineTo(x, y + radius);
+        context.quadraticCurveTo(x, y, x + radius, y);
+        context.closePath();
+      }
+
+      /**
+       * 포인터/터치 좌표 추출 (캔버스 로컬 좌표)
+       */
+      function getPointerPos(e) {
+        const rect = scratchCanvas.getBoundingClientRect();
+        let clientX, clientY;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      /**
+       * 자연스러운 스크래치 브러시로 포일 지우기
+       */
+      function scratchAt(x, y) {
+        ctx.globalCompositeOperation = 'destination-out';
+
+        const brushRadius = 24;
+
+        // 메인 원형 브러시
+        ctx.beginPath();
+        ctx.arc(x, y, brushRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 실제 복권이 긁히는 듯한 불규칙한 가장자리 질감 추가
+        for (let i = 0; i < 4; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = brushRadius * (0.7 + Math.random() * 0.45);
+          const r = 3 + Math.random() * 5;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /**
+       * 두 좌표 사이를 보간하여 빠르게 드래그해도 끊김 없이 긁히도록 처리
+       */
+      function scratchLine(from, to) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const distance = Math.hypot(dx, dy);
+        const step = 6;
+
+        if (distance <= step) {
+          scratchAt(to.x, to.y);
+          spawnSparkles(to.x, to.y, 2);
+          return;
+        }
+
+        const steps = Math.ceil(distance / step);
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const ix = from.x + dx * t;
+          const iy = from.y + dy * t;
+          scratchAt(ix, iy);
+          if (i % 3 === 0) spawnSparkles(ix, iy, 1);
+        }
+      }
+
+      /**
+       * 긁을 때 은빛/라임 가루 반짝이 파티클 생성
+       */
+      function spawnSparkles(x, y, count) {
+        const colors = ['#E8ECEF', '#FFFFFF', '#B8EA45', '#C5CDD3', '#FFE082'];
+        for (let i = 0; i < count; i++) {
+          sparkles.push({
+            x: x + (Math.random() - 0.5) * 26,
+            y: y + (Math.random() - 0.5) * 26,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: (Math.random() - 0.5) * 2.5 + 0.8,
+            size: 1.5 + Math.random() * 2.8,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: 0.035 + Math.random() * 0.03
+          });
+        }
+        if (!sparkleAnimId) {
+          animateSparkles();
+        }
+      }
+
+      function animateSparkles() {
+        const rect = scratchContainer.getBoundingClientRect();
+        sCtx.clearRect(0, 0, rect.width, rect.height);
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const p = sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+
+          sCtx.save();
+          sCtx.globalAlpha = p.alpha;
+          sCtx.fillStyle = p.color;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        }
+
+        if (sparkles.length > 0) {
+          sparkleAnimId = requestAnimationFrame(animateSparkles);
+        } else {
+          sparkleAnimId = null;
+        }
+      }
+
+      /**
+       * 현재 긁힌 면적 비율 계산 (성능 최적화를 위해 픽셀 스트라이드 샘플링)
+       */
+      function calculateScratchedPercentage() {
+        try {
+          const width = scratchCanvas.width;
+          const height = scratchCanvas.height;
+          const imageData = ctx.getImageData(0, 0, width, height).data;
+
+          let transparentPixels = 0;
+          let sampledPixels = 0;
+          const stride = 32; // 8픽셀마다 1개 샘플링 (4채널 * 8)
+
+          for (let i = 3; i < imageData.length; i += stride) {
+            sampledPixels++;
+            if (imageData[i] < 128) {
+              transparentPixels++;
+            }
+          }
+
+          return sampledPixels > 0 ? Math.round((transparentPixels / sampledPixels) * 100) : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      /**
+       * 45% 이상 긁었을 때 자동 완료 및 서프라이즈 축하 연출
+       */
+      function completeReveal() {
+        if (isRevealed) return;
+        isRevealed = true;
+        isDrawing = false;
+
+        // 진동 피드백 (지원 기기)
+        if (navigator.vibrate) {
+          navigator.vibrate([30, 40, 60]);
+        }
+
+        // 남은 포일 부드럽게 페이드아웃
+        scratchCanvas.style.opacity = '0';
+        scratchCanvas.style.pointerEvents = 'none';
+        handHint.style.opacity = '0';
+
+        // 진행 바 숨기고 당첨 영역 팝 효과
+        percentBadge.textContent = '100%';
+        setTimeout(() => {
+          statusBar.classList.add('hidden');
+          celebrationPanel.classList.remove('hidden');
+          celebrationPanel.classList.add('animate-pop-reveal');
+        }, 350);
+
+        // 컨페티 + 하트 폭죽 발사!
+        launchConfettiBurst(130);
+        setTimeout(() => launchConfettiBurst(70), 550);
+      }
+
+      // 터치 & 마우스 이벤트 핸들러
+      function handleStart(e) {
+        if (isRevealed) return;
+        if (e.cancelable) e.preventDefault();
+
+        isDrawing = true;
+        if (!hasStartedScratching) {
+          hasStartedScratching = true;
+          handHint.style.opacity = '0';
+        }
+
+        const pos = getPointerPos(e);
+        lastPoint = pos;
+        scratchAt(pos.x, pos.y);
+        spawnSparkles(pos.x, pos.y, 3);
+      }
+
+      function handleMove(e) {
+        if (!isDrawing || isRevealed) return;
+        if (e.cancelable) e.preventDefault();
+
+        const pos = getPointerPos(e);
+        if (lastPoint) {
+          scratchLine(lastPoint, pos);
+        } else {
+          scratchAt(pos.x, pos.y);
+        }
+        lastPoint = pos;
+
+        // 120ms 간격으로 긁힌 퍼센트 체크
+        const now = Date.now();
+        if (now - lastCheckTime > 120) {
+          lastCheckTime = now;
+          const pct = calculateScratchedPercentage();
+          percentBadge.textContent = `${Math.min(pct * 2, 99)}%`;
+          if (pct >= 45) {
+            completeReveal();
+          }
+        }
+      }
+
+      function handleEnd() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPoint = null;
+
+        if (!isRevealed) {
+          const pct = calculateScratchedPercentage();
+          percentBadge.textContent = `${Math.min(pct * 2, 99)}%`;
+          if (pct >= 45) {
+            completeReveal();
+          }
+        }
+      }
+
+      // 캔버스 이벤트 바인딩 (모바일 passive: false 필수)
+      scratchCanvas.addEventListener('touchstart', handleStart, { passive: false });
+      scratchCanvas.addEventListener('touchmove', handleMove, { passive: false });
+      scratchCanvas.addEventListener('touchend', handleEnd);
+      scratchCanvas.addEventListener('touchcancel', handleEnd);
+
+      scratchCanvas.addEventListener('mousedown', handleStart);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+
+      /**
+       * 컨페티 & 하트 폭죽 애니메이션 시스템
+       */
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfettiBurst(amount = 90) {
+        resizeConfettiCanvas();
+        const colors = ['#9BCE26', '#F27370', '#FFD166', '#FF9FBF', '#70D6FF', '#FF70A6', '#FFFFFF'];
+        const originX = window.innerWidth / 2;
+        const originY = window.innerHeight * 0.42;
+
+        for (let i = 0; i < amount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 11;
+          const isHeart = Math.random() < 0.25;
+          confettiParticles.push({
+            x: originX + (Math.random() - 0.5) * 60,
+            y: originY + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (3 + Math.random() * 4),
+            gravity: 0.22 + Math.random() * 0.12,
+            drag: 0.985,
+            size: isHeart ? (10 + Math.random() * 8) : (6 + Math.random() * 6),
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.2,
+            isHeart: isHeart,
+            alpha: 1
+          });
+        }
+
+        if (!confettiAnimId) {
+          animateConfetti();
+        }
+      }
+
+      function drawHeart(context, x, y, size) {
+        context.beginPath();
+        const topCurveHeight = size * 0.3;
+        context.moveTo(x, y + topCurveHeight);
+        context.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+        context.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.2, x, y + size);
+        context.bezierCurveTo(x, y + (size + topCurveHeight) / 1.2, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+        context.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+        context.closePath();
+        context.fill();
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height + 30) {
+            p.alpha -= 0.05;
+          }
+          if (p.alpha <= 0) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          cCtx.save();
+          cCtx.globalAlpha = p.alpha;
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rotation);
+          cCtx.fillStyle = p.color;
+
+          if (p.isHeart) {
+            drawHeart(cCtx, 0, -p.size / 2, p.size);
+          } else {
+            cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          cCtx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      /**
+       * 전역 인터랙션 함수들 (버튼 연결용)
+       */
+      window.handleCongratsClick = function (e) {
+        congratsCount += 1;
+        congratsCountBadge.textContent = `축하 마음 +${congratsCount} 💛`;
+
+        // 추가 폭죽 발사
+        launchConfettiBurst(55);
+
+        // 버튼 근처에 떠오르는 이모지 생성
+        const emojis = ['💛', '🎉', '👶', '💖', '✨'];
+        const rect = e.currentTarget.getBoundingClientRect();
+        for (let i = 0; i < 4; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-heart text-2xl';
+          el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = `${rect.left + rect.width * (0.2 + Math.random() * 0.6)}px`;
+          el.style.top = `${rect.top - 5}px`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1000);
+        }
+
+        if (congratsCount === 1) {
+          showToast('따뜻한 축하 마음 정말 감사해요 💛');
+        } else if (congratsCount % 5 === 0) {
+          showToast(`벌써 ${congratsCount}번이나 축하해 주셨어요! 🥳`);
+        }
+      };
+
+      window.openPhotoModal = function () {
+        const modal = document.getElementById('photoModal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.closePhotoModal = function () {
+        const modal = document.getElementById('photoModal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      };
+
+      window.resetScratchCard = function () {
+        isRevealed = false;
+        isDrawing = false;
+        hasStartedScratching = false;
+        lastPoint = null;
+
+        scratchCanvas.style.opacity = '1';
+        scratchCanvas.style.pointerEvents = 'auto';
+        handHint.style.opacity = '1';
+
+        statusBar.classList.remove('hidden');
+        percentBadge.textContent = '0%';
+        celebrationPanel.classList.add('hidden');
+        celebrationPanel.classList.remove('animate-pop-reveal');
+
+        initScratchCanvas();
+        showToast('스크래치 카드가 초기화되었습니다!');
+      };
+
+      window.copyShareLink = function () {
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = window.location.href;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('링크가 복사되었어요! 가족·지인에게 공유해 보세요 🔗');
+        } catch (err) {
+          showToast('브라우저 주소창의 URL을 복사해 공유해 주세요 😊');
+        }
+      };
+
+      let toastTimer = null;
+      window.showToast = function (message) {
+        const toastBox = document.getElementById('toastBox');
+        const toastMsg = document.getElementById('toastMessage');
+        toastMsg.textContent = message;
+        toastBox.classList.remove('opacity-0', 'translate-y-3');
+        toastBox.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove('opacity-100', 'translate-y-0');
+          toastBox.classList.add('opacity-0', 'translate-y-3');
+        }, 2300);
+      };
+
+      // 초기 로드 및 화면 너비 변경 시 캔버스 세팅 (모바일 스크롤 주소창 높이 변화에는 초기화되지 않도록 너비만 체크)
+      window.addEventListener('load', () => {
+        resizeConfettiCanvas();
+        initScratchCanvas();
+      });
+
+      window.addEventListener('resize', () => {
+        resizeConfettiCanvas();
+        const newWidth = Math.round(scratchContainer.getBoundingClientRect().width);
+        if (!isRevealed && newWidth > 0 && Math.abs(newWidth - currentContainerWidth) > 5) {
+          initScratchCanvas();
+        }
+      });
+
+      // DOM 준비 시 즉시 1차 초기화 (이미지 로드 전에도 포일이 바로 덮이도록)
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(() => {
+          resizeConfettiCanvas();
+          initScratchCanvas();
+        }, 50);
+      }
+    })();
+  </script>
+</body>
+</html>
